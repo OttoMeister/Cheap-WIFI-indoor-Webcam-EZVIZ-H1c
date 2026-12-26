@@ -64,3 +64,7 @@ ffmpeg -hide_banner -loglevel error -nostdin -rtsp_transport tcp -use_wallclock_
 # erste tests ohne audio (1920x1080)
 ffmpeg -hide_banner -loglevel error -nostdin -rtsp_transport tcp -use_wallclock_as_timestamps 1 -fflags +genpts -i "rtsp://admin:${EZCODE}@192.168.10.110:554/Streaming/Channels/101" -map 0:v:0 -t 10 -an -c:v copy -movflags +faststart -y main_video.mp4
 ```
+## License
+This project is released under the WTFPL LICENSE.
+<a href="http://www.wtfpl.net/"><img src="http://www.wtfpl.net/wp-content/uploads/2012/12/wtfpl-badge-4.png" width="80" height="15" alt="WTFPL" /></a>
+
