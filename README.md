@@ -18,7 +18,7 @@ configuration, or RTSP.
 
 - EZVIZ CS-H1c, firmware `5.3.0.8` (build `0x00190713`)
 - Linux x86_64
-- `config-ezviz-cshic` 1.21, `read-ezviz-cshic` 1.0
+- `config-ezviz-cshic` 1.22, `read-ezviz-cshic` 1.0
 - Hikvision HCNetSDK libraries (x86_64) from
   [ylemoigne/ezviz-enable-rtsp](https://github.com/ylemoigne/ezviz-enable-rtsp)
 
@@ -28,6 +28,9 @@ configuration, or RTSP.
 |---|---|
 | `config-ezviz-cshic.c` | Read/write the camera's network, stream, audio, OSD, RTSP, logo and diagnostic settings |
 | `read-ezviz-cshic.c` | Read-only configuration audit |
+| `Makefile` | Builds both tools |
+| `SHA256SUMS` | SHA-256 checksums for the pinned HCNetSDK library bundle |
+| `LICENSE` | WTFPL for this repository's own code and documentation |
 
 The HCNetSDK libraries are not committed here. They are downloaded from the
 repository linked above; see [Build](#build).
@@ -60,8 +63,8 @@ repository linked above; see [Build](#build).
 
 ## Requirements
 
-- Linux host with `gcc`, `libdl`, `nmcli`, `ping` and `ffmpeg` (optional for
-  RTSP checks)
+- Linux host with `gcc`, `make`, `libdl`, `nmcli`, `ping` and `ffmpeg`
+  (optional for RTSP checks)
 - A working 2.4 GHz WiFi network
 - The camera's **device verification code** (printed on the camera label; also
   the local admin password for HCNetSDK and RTSP)
@@ -79,17 +82,27 @@ Clone this repository and download the HCNetSDK libraries:
 git clone https://github.com/OttoMeister/Cheap-WIFI-indoor-Webcam-EZVIZ-H1c.git
 cd Cheap-WIFI-indoor-Webcam-EZVIZ-H1c
 
-wget -qO- https://github.com/ylemoigne/ezviz-enable-rtsp/archive/refs/heads/master.tar.gz | tar xz
+# Pin the HCNetSDK bundle to a specific upstream commit.
+SDK_COMMIT=15690d4a26639f90fa18ad9d8e6127eb8ba24d28
+wget -qO- "https://github.com/ylemoigne/ezviz-enable-rtsp/archive/$SDK_COMMIT.tar.gz" | tar xz
+rm -rf ezviz
 mkdir -p ezviz
-cp -a ezviz-enable-rtsp-main/lib ezviz/
-rm -rf ezviz-enable-rtsp-main
+cp -a "ezviz-enable-rtsp-$SDK_COMMIT/lib" ezviz/
+rm -rf "ezviz-enable-rtsp-$SDK_COMMIT"
 
-gcc -O2 -Wall -Wextra -std=c11 -o config-ezviz-cshic config-ezviz-cshic.c -ldl
-gcc -O2 -Wall -Wextra -std=c11 -o read-ezviz-cshic read-ezviz-cshic.c -ldl
+# Verify the downloaded files were not altered in transit or upstream.
+(cd ezviz && sha256sum --check --quiet ../SHA256SUMS)
+
+make
 
 ./config-ezviz-cshic --version
 ./read-ezviz-cshic --version
 ```
+
+`SHA256SUMS` contains the checksums for all 25 files in the pinned SDK `lib`
+directory. The checksums prove integrity, not trust: compare them with the
+libraries that were actually tested. The pinned commit above matches the
+libraries used for the hardware tests documented here.
 
 For this document, all commands are run from the repository root unless a
 working directory is stated. The SDK directory is therefore `./ezviz/lib`.
@@ -148,8 +161,6 @@ interface only for the camera AP.
   --newssid "$TARGET_SSID" \
   --newwpapsk "$WPAPSK" \
   --vericode "$EZCODE" \
-  --fixip "$CAM_IP" --netmask 255.255.255.0 \
-  --gateway "$CAM_GATEWAY" --dns1 "$CAM_DNS" --dns2 "$CAM_DNS" \
   --with-reboot \
   --sdk-dir "$SDK_DIR" --port 8443 --https 1
 ```
@@ -158,8 +169,9 @@ Notes:
 
 - `--wifi-only` writes only the WiFi configuration and skips NETCFG/NTP.
 - `--wifi-dhcp` makes the initial join use DHCP.
-- The `--fixip` and network options are still supplied because the tool
-  validates the network profile; they are not applied in WiFi-only mode.
+- With v1.22, the `--fixip`, netmask, gateway and DNS options are optional
+  for `--wifi-only --wifi-dhcp`; the camera joins DHCP. They are still required
+  for static WiFi-only mode and for the normal network mode.
 - `--with-reboot` is required with this tool version (the default is off).
 - `NET_DVR_RebootDVR failed: SDK error 9` is normal here: the camera drops the
   AP connection before acknowledging the reboot.
@@ -265,7 +277,7 @@ but ignored by this firmware:
   --osd-time 1 --osd-y 16 \
   --osd-date-format DD/MM/YYYY \
   --osd-weekday 0 --dst 0 \
-  --test "cam 110" \
+  --osd-label "cam 110" \
   --ip "$CAM_IP" --port 8443 --https 1 \
   --vericode "$EZCODE" --sdk-dir "$SDK_DIR"
 ```
@@ -480,15 +492,19 @@ The H1c firmware reports `isSupportWEB:0`. Use the C tools or RTSP.
 
 ## License
 
-This project is released under the WTFPL LICENSE.
+This project's original source code and documentation are released under the
+WTFPL LICENSE. See [LICENSE](LICENSE).
 
 <a href="http://www.wtfpl.net/"><img src="http://www.wtfpl.net/wp-content/uploads/2012/12/wtfpl-badge-4.png" width="80" height="15" alt="WTFPL" /></a>
+
+The Hikvision HCNetSDK libraries downloaded from
+[ylemoigne/ezviz-enable-rtsp](https://github.com/ylemoigne/ezviz-enable-rtsp)
+are not part of this repository and remain subject to their own terms.
 
 ## Credits
 
 - Hikvision HCNetSDK and the x86_64 library bundle from
   [ylemoigne/ezviz-enable-rtsp](https://github.com/ylemoigne/ezviz-enable-rtsp)
 - Camera interaction and testing: OttoMeister
-
-
-
+- Documentation drafted with assistance from DeepSeek and checked against the
+  hardware test results documented here.
