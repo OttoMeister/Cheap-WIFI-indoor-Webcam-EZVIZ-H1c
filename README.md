@@ -1,6 +1,7 @@
 # Cheap-WIFI-indoor-Webcam-EZVIZ-H1c
 
 ## some deepseek slop
+(Die Überschrift "some deepseek slop" wertet die Arbeit ab. Ein sachlicher Hinweis wie "Documentation drafted with DeepSeek, tested on real hardware" wäre hilfreicher, sofern er zutrifft) :)
 
 # EZVIZ CS-H1c local provisioning
 
