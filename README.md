@@ -1,5 +1,7 @@
 # Cheap-WIFI-indoor-Webcam-EZVIZ-H1c
 
+## some deepseek slop
+
 ```bash
 ######## Cheap WIFI indoor Webcam EZVIZ H1c (CS-H1c-R101-1G2WR)
 ### Preparing
