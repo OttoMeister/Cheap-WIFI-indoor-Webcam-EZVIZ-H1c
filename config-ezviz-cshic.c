@@ -1277,14 +1277,15 @@ static void usage(FILE *out, const char *prog) {
         "                         Force OSD text color (default: auto)\n"
         "  --dst 0|1             Enable/disable daylight saving; affects the\n"
         "                         (W)/(S) winter/summer indicator\n"
-        "  --osd-text TEXT       Show TEXT as the channel name at the top-right\n"
-        "                         (alias: --test; max 31 characters)\n"
+        "  --osd-label TEXT      Show TEXT as the channel name at the top-right\n"
+        "                         (aliases: --osd-text, --test; max 31 characters)\n"
         "\n"
         "Network provisioning (without --stream):\n"
         "  --wifi-only            AP setup mode: write only WiFi_CFG; skip the\n"
         "                         NETCFG/NTP reads and writes (camera in setup AP)\n"
         "  --wifi-dhcp            With --wifi-only: use DHCP for the initial join\n"
-        "                         instead of the static WiFi fields (alias: --dhcp)\n"
+        "                         instead of the static WiFi fields (alias: --dhcp);\n"
+        "                         --fixip/--netmask/--gateway/--dns* are optional\n"
         "  --oldssid SSID         Current SSID reported by the camera (safety check)\n"
         "  --newssid SSID         Target 2.4 GHz SSID\n"
         "  --newwpapsk PSK        Target WPA/WPA2 passphrase (8..63 characters)\n"
@@ -1393,7 +1394,7 @@ static void usage(FILE *out, const char *prog) {
         "    --vericode '<device-code>'\n"
         "\n"
         "Example (top-right text 'cam 110'):\n"
-        "  %s --test \"cam 110\" --ip 192.168.10.110 --port 8443 --https 1 \\\n"
+        "  %s --osd-label \"cam 110\" --ip 192.168.10.110 --port 8443 --https 1 \\\n"
         "    --vericode '<device-code>'\n",
         prog, prog, prog, prog, prog, prog, prog, prog);
 }
@@ -1480,6 +1481,7 @@ static int parse_options(int argc, char **argv, options_t *opt) {
         {"osd-color", required_argument, NULL, OPT_OSD_COLOR},
         {"dst", required_argument, NULL, OPT_DST},
         {"osd-text", required_argument, NULL, OPT_OSD_TEXT},
+        {"osd-label", required_argument, NULL, OPT_OSD_TEXT},
         {"test", required_argument, NULL, OPT_OSD_TEXT},
         {"main-encoding", required_argument, NULL, OPT_MAIN_ENCODING},
         {"main-resolution", required_argument, NULL, OPT_MAIN_RESOLUTION},
@@ -2086,7 +2088,7 @@ static int parse_options(int argc, char **argv, options_t *opt) {
                 usage(stdout, "config-ezviz-cshic");
                 exit(0);
             case 'j':
-                printf("config-ezviz-cshic 1.21\n");
+                printf("config-ezviz-cshic 1.22\n");
                 exit(0);
             default:
                 usage(stderr, "config-ezviz-cshic");
@@ -2247,16 +2249,22 @@ static int parse_options(int argc, char **argv, options_t *opt) {
             return -1;
         }
         if (opt->oldssid == NULL || opt->oldssid[0] == '\0' ||
-            opt->newssid == NULL || opt->newssid[0] == '\0' ||
-            opt->fixip == NULL || opt->fixip[0] == '\0' ||
-            opt->netmask == NULL || opt->netmask[0] == '\0' ||
-            opt->gateway == NULL || opt->gateway[0] == '\0' ||
-            opt->dns1 == NULL || opt->dns1[0] == '\0' ||
-            opt->dns2 == NULL || opt->dns2[0] == '\0') {
+            opt->newssid == NULL || opt->newssid[0] == '\0') {
+            fprintf(stderr,
+                    "[config-ezviz-cshic] missing --oldssid/--newssid. "
+                    "Use --help for the full list.\n");
+            return -1;
+        }
+        if (!(opt->wifi_only && opt->wifi_dhcp) &&
+            (opt->fixip == NULL || opt->fixip[0] == '\0' ||
+             opt->netmask == NULL || opt->netmask[0] == '\0' ||
+             opt->gateway == NULL || opt->gateway[0] == '\0' ||
+             opt->dns1 == NULL || opt->dns1[0] == '\0' ||
+             opt->dns2 == NULL || opt->dns2[0] == '\0')) {
             fprintf(stderr,
                     "[config-ezviz-cshic] missing required network argument(s). "
-                    "Use --help for the full list, or use --stream for video "
-                    "encoding only.\n");
+                    "With --wifi-only --wifi-dhcp only --oldssid/--newssid/PSK "
+                    "are required; use --help for the full list.\n");
             return -1;
         }
     }
@@ -2324,6 +2332,7 @@ static int parse_options(int argc, char **argv, options_t *opt) {
         return -1;
     }
     if (!opt->stream_mode && !standalone_any &&
+        !(opt->wifi_only && opt->wifi_dhcp) &&
         (!valid_ipv4(opt->fixip) || !valid_ipv4(opt->netmask) ||
          !valid_ipv4(opt->gateway) || !valid_ipv4(opt->dns1) ||
          !valid_ipv4(opt->dns2))) {
