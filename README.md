@@ -1,6 +1,6 @@
 # Cheap-WIFI-indoor-Webcam-EZVIZ-H1c
 
-
+```bash
 ######## Cheap WIFI indoor Webcam EZVIZ H1c (CS-H1c-R101-1G2WR)
 ### Preparing
 # Repository als Archiv laden und direkt entpacken
@@ -61,3 +61,4 @@ ffmpeg -hide_banner -loglevel error -nostdin -rtsp_transport tcp -i "rtsp://admi
 ffmpeg -hide_banner -loglevel error -nostdin -rtsp_transport tcp -use_wallclock_as_timestamps 1 -fflags +genpts -i "rtsp://admin:${EZCODE}@192.168.10.110:554/Streaming/Channels/102" -map 0:v:0 -map 0:a:0 -t 10 -c:v copy -c:a aac -b:a 64k -movflags +faststart -y sub_10s_audio.mp4
 # erste tests ohne audio (1920x1080)
 ffmpeg -hide_banner -loglevel error -nostdin -rtsp_transport tcp -use_wallclock_as_timestamps 1 -fflags +genpts -i "rtsp://admin:${EZCODE}@192.168.10.110:554/Streaming/Channels/101" -map 0:v:0 -t 10 -an -c:v copy -movflags +faststart -y main_video.mp4
+```
