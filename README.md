@@ -229,10 +229,6 @@ ffmpeg -hide_banner -loglevel error -nostdin -rtsp_transport tcp \
 
 ## License
 
-Released under the [WTFPL](http://www.wtfpl.net/).
-
-## License
-
 This project's original source code and documentation are released under the
 WTFPL LICENSE. See [LICENSE](LICENSE).
 
