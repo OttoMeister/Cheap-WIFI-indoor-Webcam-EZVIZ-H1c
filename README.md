@@ -11,8 +11,8 @@
 cd ~/tmp 
 cp /home/boss/Dokumente/deepseek-harness/default-workspace/ezviz/config-ezviz-cshic/config-ezviz-cshic.c . 
 cp /home/boss/Dokumente/deepseek-harness/default-workspace/ezviz/read-ezviz-cshic/read-ezviz-cshic.c .
-gcc -O2 -Wall -Wextra -std=c11 -o read-ezviz-cshic read-ezviz-cshic.c -lssl -lcrypto && ./read-ezviz-cshic --version #1.25
-gcc -O2 -Wall -Wextra -std=c11 -o config-ezviz-cshic config-ezviz-cshic.c -lssl -lcrypto && ./config-ezviz-cshic --version #1.25
+gcc -O2 -Wall -Wextra -std=c11 -o read-ezviz-cshic read-ezviz-cshic.c -lssl -lcrypto && ./read-ezviz-cshic --version #1.26
+gcc -O2 -Wall -Wextra -std=c11 -o config-ezviz-cshic config-ezviz-cshic.c -lssl -lcrypto && ./config-ezviz-cshic --version #1.26
 # Default settings
 export EZCODE='OGBRGH'
 export AP_SSID='EZVIZ_BK1622803'
